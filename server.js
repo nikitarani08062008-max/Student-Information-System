@@ -18,7 +18,7 @@ function runBridge(commands) {
         const backendDir = path.join(__dirname, "backend");
 
         const bridge = spawn(
-            path.join(backendDir, "bridge.exe"),
+            path.join(backendDir, "bridge"),
             [],
             { cwd: backendDir }
         );
