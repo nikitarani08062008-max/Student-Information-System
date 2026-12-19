@@ -109,7 +109,7 @@
         <input type="text" id="searchInput"
             placeholder="Enter Student ID or Name">
 
-        <button type="button" onclick="searchStudent(); alert('Search button clicked!')">
+        <button type="button" onclick="searchStudent()">
     Search
 </button>
         <button type="button" onclick="loadStudents()">Show All</button>
@@ -152,15 +152,40 @@
 </section>
 
 <!-- Departments Section -->
+
 <section class="search-section page-section" id="departments">
 
     <h2>Departments Overview</h2>
+    <p class="department-subtitle">
+        Explore student distribution across different departments.
+    </p>
 
     <div id="departmentStats">
         <p>Loading department information...</p>
     </div>
 
+    <div class="department-charts">
+
+        <div class="department-chart-card">
+            <h3>Department Distribution</h3>
+            <p>Share of students in each department</p>
+            <div class="department-chart-wrapper">
+                <canvas id="departmentDoughnut"></canvas>
+            </div>
+        </div>
+
+        <div class="department-chart-card">
+            <h3>Department Comparison</h3>
+            <p>Number of students in each department</p>
+            <div class="department-chart-wrapper">
+                <canvas id="departmentBar"></canvas>
+            </div>
+        </div>
+
+    </div>
+
 </section>
+
 <!-- Year-wise Statistics Section -->
 <section class="search-section page-section" id="academic">
 
@@ -172,15 +197,115 @@
 
 </section>
 <!-- Academic Performance Section -->
-<section class="search-section page-section" id="performance">
 
-    <h2>Academic Performance Overview</h2>
-
-    <div id="performanceStats">
-        <p>Loading academic performance...</p>
+<section id="performance" class="page-section">
+    <div class="performance-header">
+        <div>
+            <h2>Academic Performance</h2>
+            <p>Insights into students' academic achievements</p>
+        </div>
+        <span class="performance-tag">Academic Analytics</span>
     </div>
 
+    <div id="performanceStats">
+
+        <!-- Statistics Cards -->
+        <div class="performance-overview">
+
+            <div class="overview-card">
+                <div class="overview-icon">👨‍🎓</div>
+                <div>
+                    <p>Total Students</p>
+                    <h2 id="academicTotal">0</h2>
+                    <span>Registered students</span>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-icon">📊</div>
+                <div>
+                    <p>Average Marks</p>
+                    <h2 id="academicAverage">0%</h2>
+                    <span>Overall academic average</span>
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-icon">🏆</div>
+                <div>
+                    <p>Highest Marks</p>
+                    <h2 id="academicHighest">0</h2>
+                    <span>Highest student score</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Charts -->
+        <div class="academic-charts">
+
+            <div class="academic-chart-card growth-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Academic Growth</h3>
+                        <p>Average marks across academic years</p>
+                    </div>
+                    <span>Year-wise</span>
+                </div>
+
+                <div class="academic-chart-wrapper">
+                    <canvas id="academicGrowthChart"></canvas>
+                </div>
+            </div>
+
+            <div class="academic-chart-card distribution-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Grade Distribution</h3>
+                        <p>Students grouped by marks</p>
+                    </div>
+                </div>
+
+                <div class="academic-doughnut-wrapper">
+                    <canvas id="academicGradeChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Top Performers -->
+        <div class="top-performers-card">
+
+            <div class="chart-heading">
+                <div>
+                    <h3>Top Performing Students</h3>
+                    <p>Students with the highest academic marks</p>
+                </div>
+                <span class="top-badge">⭐ Top Performers</span>
+            </div>
+
+            <div class="performer-table-wrapper">
+                <table class="performer-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student Name</th>
+                            <th>Department</th>
+                            <th>Year</th>
+                            <th>Marks</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="topPerformersBody">
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
 </section>
+
 <!-- Reports & Analytics Section -->
 <section class="search-section page-section" id="reports">
 

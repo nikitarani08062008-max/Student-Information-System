@@ -25,12 +25,14 @@ function displayStudents(data) {
         const actionCell = document.createElement("td");
 
         const editButton = document.createElement("button");
-        editButton.textContent = "Edit";
-        editButton.onclick = () => editStudent(student.id);
+editButton.type = "button";
+editButton.textContent = "Edit";
+editButton.onclick = () => editStudent(student.id);
 
         const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.onclick = () => deleteStudent(student.id);
+deleteButton.type = "button";
+deleteButton.textContent = "Delete";
+deleteButton.onclick = () => deleteStudent(student.id);
 
         actionCell.appendChild(editButton);
         actionCell.appendChild(deleteButton);
@@ -200,9 +202,12 @@ async function searchStudent() {
 
         displayStudents(result);
 
-        if (result.length === 0) {
-            alert("Student not found!");
-        }
+if (result.length === 0) {
+    alert("Student not found!");
+    return;
+}
+
+showPage("records");
 
     } catch (error) {
         alert(error.message);
@@ -287,10 +292,13 @@ async function editStudent(id) {
         // Prevent changing student ID
         document.getElementById("studentId").readOnly = true;
 
-        // Scroll to the form
-        document.getElementById("addStudent").scrollIntoView({
-            behavior: "smooth"
-        });
+        // Open Add Student section
+showPage("addStudent");
+
+// Scroll to the form
+document.getElementById("addStudent").scrollIntoView({
+    behavior: "smooth"
+});
 
     } catch (error) {
         alert(error.message);
@@ -330,6 +338,12 @@ async function deleteStudent(id) {
 
 
 // Display Department Statistics
+
+// Department Charts
+let departmentDoughnutChart = null;
+let departmentBarChart = null;
+
+// Display Department Statistics
 async function loadDepartments() {
     try {
         const response = await fetch("/api/students");
@@ -344,30 +358,108 @@ async function loadDepartments() {
 
         students.forEach(student => {
             const dept = student.department.toUpperCase();
-
-            if (!departments[dept]) {
-                departments[dept] = 0;
-            }
-
-            departments[dept]++;
+            departments[dept] = (departments[dept] || 0) + 1;
         });
 
         const container = document.getElementById("departmentStats");
-
         container.innerHTML = "";
 
-        for (const dept in departments) {
-            container.innerHTML += `
-                <div class="stat-card">
-                    <h3>${dept}</h3>
-                    <p>${departments[dept]} Students</p>
-                </div>
-            `;
-        }
+        Object.entries(departments).forEach(([dept, count]) => {
+            const card = document.createElement("div");
+            card.className = "stat-card";
 
-        if (Object.keys(departments).length === 0) {
+            card.innerHTML = `
+                <h3>${dept}</h3>
+                <p>${count} Students</p>
+            `;
+
+            container.appendChild(card);
+        });
+
+        if (students.length === 0) {
             container.innerHTML = "<p>No department records found.</p>";
         }
+
+        // Prepare chart data
+        const labels = Object.keys(departments);
+        const values = Object.values(departments);
+
+        // Destroy old charts before creating new ones
+        if (departmentDoughnutChart) {
+            departmentDoughnutChart.destroy();
+        }
+
+        if (departmentBarChart) {
+            departmentBarChart.destroy();
+        }
+
+        // Doughnut Chart
+        departmentDoughnutChart = new Chart(
+            document.getElementById("departmentDoughnut"),
+            {
+                type: "doughnut",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: [
+                            "#8e7cc3",
+                            "#b4a7d6",
+                            "#80a9a0",
+                            "#d6a77a",
+                            "#8298c9"
+                        ],
+                        borderWidth: 3,
+                        borderColor: "#ffffff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            }
+        );
+
+        // Bar Chart
+        departmentBarChart = new Chart(
+            document.getElementById("departmentBar"),
+            {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Students",
+                        data: values,
+                        backgroundColor: "#9b8bc9",
+                        borderRadius: 7,
+                        barThickness: 25
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: "y",
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
 
     } catch (error) {
         console.error("Department error:", error);
@@ -375,7 +467,10 @@ async function loadDepartments() {
             "Unable to load departments.";
     }
 }
+
 loadDepartments();
+
+
 // Display Year-wise Student Statistics
 async function loadYearStats() {
     try {
@@ -417,94 +512,6 @@ async function loadYearStats() {
 }
 loadYearStats();
 // Display Academic Performance Statistics
-async function loadPerformanceStats() {
-    try {
-        const response = await fetch("/api/students");
-
-        if (!response.ok) {
-            throw new Error("Unable to load performance data");
-        }
-
-        const students = await response.json();
-
-        const container = document.getElementById("performanceStats");
-
-        if (students.length === 0) {
-            container.innerHTML = "<p>No student records found.</p>";
-            return;
-        }
-
-        let totalMarks = 0;
-        let highest = students[0].marks;
-        let lowest = students[0].marks;
-
-        let excellent = 0;
-        let good = 0;
-        let average = 0;
-        let needsImprovement = 0;
-
-        students.forEach(student => {
-            const marks = Number(student.marks);
-
-            totalMarks += marks;
-
-            if (marks > highest) highest = marks;
-            if (marks < lowest) lowest = marks;
-
-            if (marks >= 80) excellent++;
-            else if (marks >= 60) good++;
-            else if (marks >= 40) average++;
-            else needsImprovement++;
-        });
-
-        const avg = (totalMarks / students.length).toFixed(2);
-
-        container.innerHTML = `
-            <div class="stat-card">
-                <h3>Average Marks</h3>
-                <p>${avg}</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Highest Marks</h3>
-                <p>${highest}</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Lowest Marks</h3>
-                <p>${lowest}</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Excellent (80-100)</h3>
-                <p>${excellent} Students</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Good (60-79)</h3>
-                <p>${good} Students</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Average (40-59)</h3>
-                <p>${average} Students</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Needs Improvement (Below 40)</h3>
-                <p>${needsImprovement} Students</p>
-            </div>
-        `;
-
-    } catch (error) {
-        console.error("Performance error:", error);
-        document.getElementById("performanceStats").textContent =
-            "Unable to load academic performance.";
-    }
-}
-
-loadPerformanceStats();
-// Reports & Analytics
 
 // Reports & Analytics
 async function loadReports() {
@@ -784,4 +791,254 @@ legend: {
         `;
     }
 }
+
+/* ===== ACADEMIC PERFORMANCE ANALYTICS ===== */
+
+let academicGrowthChartInstance = null;
+let academicGradeChartInstance = null;
+
+async function loadAcademicPerformance() {
+
+    try {
+        const response = await fetch("/api/students");
+        const students = await response.json();
+
+        if (!Array.isArray(students)) {
+            throw new Error("Invalid student data");
+        }
+
+        // Convert marks into numbers
+        const validStudents = students.filter(student =>
+            Number.isFinite(Number(student.marks))
+        );
+
+        const total = validStudents.length;
+
+        // Calculate statistics
+        const average = total
+            ? validStudents.reduce((sum, s) =>
+                sum + Number(s.marks), 0) / total
+            : 0;
+
+        const highest = total
+            ? Math.max(...validStudents.map(s =>
+                Number(s.marks)))
+            : 0;
+
+        document.getElementById("academicTotal").textContent = total;
+        document.getElementById("academicAverage").textContent =
+            average.toFixed(1) + "%";
+
+        document.getElementById("academicHighest").textContent =
+            highest;
+
+        // YEAR-WISE AVERAGE MARKS
+        const yearGroups = {};
+
+        validStudents.forEach(student => {
+            const year = student.year;
+
+            if (!yearGroups[year]) {
+                yearGroups[year] = {
+                    total: 0,
+                    count: 0
+                };
+            }
+
+            yearGroups[year].total += Number(student.marks);
+            yearGroups[year].count++;
+        });
+
+        const sortedYears = Object.keys(yearGroups).sort(
+            (a, b) => Number(a) - Number(b)
+        );
+
+        const yearLabels = sortedYears.map(year =>
+            "Year " + year
+        );
+
+        const yearAverages = sortedYears.map(year =>
+            Number((
+                yearGroups[year].total /
+                yearGroups[year].count
+            ).toFixed(1))
+        );
+
+        // LINE GRAPH
+        const growthCanvas =
+            document.getElementById("academicGrowthChart");
+
+        if (academicGrowthChartInstance) {
+            academicGrowthChartInstance.destroy();
+        }
+
+        academicGrowthChartInstance = new Chart(growthCanvas, {
+            type: "line",
+
+            data: {
+                labels: yearLabels,
+
+                datasets: [{
+                    label: "Average Marks",
+                    data: yearAverages,
+
+                    borderColor: "#9575CD",
+                    backgroundColor: "rgba(149, 117, 205, 0.15)",
+
+                    fill: true,
+                    tension: 0.4,
+
+                    pointBackgroundColor: "#7356A5",
+                    pointBorderColor: "#ffffff",
+                    pointBorderWidth: 3,
+                    pointRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: "Average Marks"
+                        }
+                    },
+
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // GRADE DISTRIBUTION
+        const gradeCounts = [0, 0, 0, 0];
+
+        validStudents.forEach(student => {
+            const marks = Number(student.marks);
+
+            if (marks >= 90) {
+                gradeCounts[0]++;
+            } else if (marks >= 80) {
+                gradeCounts[1]++;
+            } else if (marks >= 70) {
+                gradeCounts[2]++;
+            } else {
+                gradeCounts[3]++;
+            }
+        });
+
+        const gradeCanvas =
+            document.getElementById("academicGradeChart");
+
+        if (academicGradeChartInstance) {
+            academicGradeChartInstance.destroy();
+        }
+
+        academicGradeChartInstance = new Chart(gradeCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "90-100",
+                    "80-89",
+                    "70-79",
+                    "Below 70"
+                ],
+
+                datasets: [{
+                    data: gradeCounts,
+
+                    backgroundColor: [
+                        "#8064B5",
+                        "#A58BD9",
+                        "#C5B2E8",
+                        "#E5DDF2"
+                    ],
+
+                    borderWidth: 3,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                cutout: "68%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    }
+                }
+            }
+        });
+
+        // TOP 5 PERFORMING STUDENTS
+        const topStudents = [...validStudents]
+            .sort((a, b) =>
+                Number(b.marks) - Number(a.marks)
+            )
+            .slice(0, 5);
+
+        const tableBody =
+            document.getElementById("topPerformersBody");
+
+        tableBody.innerHTML = "";
+
+        if (topStudents.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5">No student records available.</td>
+                </tr>
+            `;
+        } else {
+            topStudents.forEach((student, index) => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    ["🏅 " + (index + 1), "rank"],
+                    [student.name, "name"],
+                    [student.department, "department"],
+                    ["Year " + student.year, "year"],
+                    [student.marks + "%", "marks"]
+                ];
+
+                values.forEach(([value, className]) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    cell.className = className;
+                    row.appendChild(cell);
+                });
+
+                tableBody.appendChild(row);
+            });
+        }
+
+    } catch (error) {
+        console.error("Academic Performance Error:", error);
+    }
+}
+
+// Load academic analytics
+loadAcademicPerformance();
 
