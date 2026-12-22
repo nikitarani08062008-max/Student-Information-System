@@ -35,26 +35,6 @@ Data Structures and Algorithms Used
 - Sorting operations.
 - Insertion, updating and deletion of records.
 
-Project Structure
-
-Student-Information-System/
-│
-├── backend/
-│   ├── bridge.c
-│   ├── student.c
-│   ├── student.h
-│   └── students.dat
-│
-├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-├── server.js
-├── package.json
-├── package-lock.json
-└── README.md 
-
 Files and Their Purpose
 
 File / Folder| Purpose
