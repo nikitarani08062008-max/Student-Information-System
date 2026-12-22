@@ -58,17 +58,17 @@ Student-Information-System/
 Files and Their Purpose
 
 File / Folder| Purpose
-"server.js"| Node.js backend server
-"bridge.c"| Connects the C program with the backend
-"student.c"| Contains core student record operations
-"student.h"| Header file containing declarations
-"students.dat"| Stores student records
-"index.html"| Website structure
-"style.css"| Website styling and design
-"script.js"| Frontend functionality
-"package.json"| Project dependencies and configuration
-"backend/"| Contains C source files and data
-"frontend/"| Contains frontend website files
+server.js : Node.js backend server
+bridge.c : Connects the C program with the backend
+student.c : Contains core student record operations
+student.h : Header file containing declarations
+students.dat : Stores student records
+index.html : Website structure
+style.css : Website styling and design
+script.js : Frontend functionality
+package.json : Project dependencies and configuration
+backend : Contains C source files and data
+frontend : Contains frontend website files
 
 How to Run Locally
 
